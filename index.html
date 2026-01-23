@@ -4,20 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Module 3: Knowledge Check</title>
-    <!-- Load Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Load Inter font (for generic use, but Helvetica is enforced in custom styles) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     
-    <!-- Configure Brand Colors for Tailwind -->
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        // Using Helvetica as the primary font family
                         sans: ['Helvetica', 'Inter', 'sans-serif'],
                     },
                     colors: {
@@ -32,19 +28,14 @@
         }
     </script>
     
-    <!-- Custom styles for font and radio/checkbox colors -->
     <style>
         body {
-            /* Enforcing Helvetica as the primary font */
             font-family: 'Helvetica', 'Inter', sans-serif;
         }
-        /* Style radio buttons and checkboxes with the brand color */
         input[type="radio"]:checked,
         input[type="checkbox"]:checked {
             accent-color: #513873; 
         }
-        
-        /* Custom focus rings to use brand color */
         input[type="radio"]:focus,
         input[type="checkbox"]:focus {
             outline: 2px solid #513873;
@@ -54,263 +45,206 @@
 </head>
 <body class="bg-brand-bg min-h-screen flex items-center justify-center p-4">
 
-    <!-- Quiz Card Container -->
     <div class="bg-white shadow-2xl rounded-xl p-6 md:p-8 max-w-2xl w-full" id="quiz-container">
         
-        <!-- Quiz Header -->
         <div id="quiz-header">
             <h1 class="text-2xl md:text-3xl font-bold text-brand-darker mb-2">Module 3 Knowledge Check</h1>
-            <p class="text-sm text-gray-600 mb-6" id="question-counter">Question 1 of 3</p>
+            <p class="text-sm text-gray-600 mb-6" id="question-counter">Question 1 of 6</p>
         </div>
 
-        <!-- Question Area -->
         <div id="question-area">
             <h2 class="text-xl font-semibold text-brand-darker mb-5" id="question-text"></h2>
-            
-            <!-- Options Area -->
             <div class="space-y-3" id="options-container">
-                <!-- Options will be dynamically inserted here -->
-            </div>
+                </div>
         </div>
 
-        <!-- Feedback Area -->
         <div class="mt-6">
-            <p id="feedback-text" class="text-center font-semibold text-lg" aria-live="polite"></p>
+            <p id="feedback-text" class="text-center font-semibold text-lg min-h-[1.75rem]" aria-live="polite"></p>
         </div>
 
-        <!-- Button Controls -->
         <div class="mt-6 space-y-3">
             <button id="check-btn" class="w-full bg-brand-dark text-white py-3 px-5 rounded-lg font-semibold hover:bg-brand-darker transition-colors focus:outline-none focus:ring-2 focus:ring-brand-dark focus:ring-offset-2">
                 Check Answer
             </button>
-            
-            <!-- The 'Next Question' button has been moved into the modal below -->
         </div>
-
     </div>
 
-    <!-- Correct Answer Modal (Pop-out) -->
     <div id="correct-modal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 hidden" aria-modal="true" role="dialog">
         <div class="bg-white rounded-xl p-8 shadow-2xl text-center max-w-sm w-full">
-            <h2 class="text-2xl font-bold text-green-600 mb-6">Correct! Well done</h2>
-            <button id="next-btn" class="w-full bg-white text-brand-dark border-2 border-brand-dark py-2.5 px-5 rounded-lg font-semibold hover:bg-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-dark focus:ring-offset-2">
+            <div class="text-green-600 mb-4">
+                <svg class="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Correct! Well done</h2>
+            <button id="next-btn" class="w-full bg-brand-dark text-white py-2.5 px-5 rounded-lg font-semibold hover:bg-brand-darker transition-colors">
                 Next Question
             </button>
         </div>
     </div>
 
-    <!-- Completion Screen: Adjusted to center correctly without disrupting the main flow. -->
     <div id="completion-screen" class="fixed inset-0 bg-brand-bg flex items-center justify-center p-4 hidden">
         <div class="bg-white shadow-2xl rounded-xl p-8 md:p-10 max-w-2xl w-full text-center">
             <h1 class="text-3xl font-bold text-brand-darker mb-4">Quiz Complete!</h1>
             <p class="text-xl text-gray-700 mb-6">You have successfully completed the Module 3 Knowledge Check.</p>
-            <button id="restart-btn" class="bg-brand-dark text-white py-3 px-6 rounded-lg font-semibold hover:bg-brand-darker transition-colors focus:outline-none focus:ring-2 focus:ring-brand-dark focus:ring-offset-2">
+            <button id="restart-btn" class="bg-brand-dark text-white py-3 px-6 rounded-lg font-semibold hover:bg-brand-darker transition-colors">
                 Restart Quiz
             </button>
         </div>
     </div>
 
-    <!-- JavaScript Logic -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
 
-            // --- 1. DEFINE QUIZ DATA (3 Questions, 1 Radio, 2 Checkbox) ---
             const quizData = [
-                // Q1: Single Answer (Radio) - High Risk Factors (Simplified)
                 {
-                    question: "Which single factor is the most dangerous sign that a person is at risk of serious harm or death?",
-                    type: "radio", // Single answer
+                    question: "Notice the Warning Signs: Which of the following could be warning signs of DFV? (Select all that apply)",
+                    type: "checkbox",
                     options: [
-                        { text: "Financial dependence on the person using violence.", id: "q1_a" },
-                        { text: "The person using violence has threatened to kill or has used strangulation.", id: "q1_b" },
-                        { text: "The victim-survivor is isolated from friends and family.", id: "q1_c" },
-                        { text: "The violence has been ongoing for more than a year.", id: "q1_d" }
+                        { text: "Isolation from friends or family", id: "q1_a" },
+                        { text: "Frequent unexplained injuries", id: "q1_b" },
+                        { text: "Sudden changes in behavior or mood", id: "q1_c" },
+                        { text: "Always arriving early to work", id: "q1_d" }
                     ],
-                    correct: ["q1_b"]
+                    correct: ["q1_a", "q1_b", "q1_c"]
                 },
-                // Q2: Multiple Answers (Checkbox) - Six Key Impacts on Adults (Simplified)
                 {
-                    question: "Domestic and Family Violence causes harm in six key areas. Select the three areas of harm that relate directly to a person's body, mind, and relationships. (Choose all that apply)",
-                    type: "checkbox", // Multiple answers
+                    question: "Recognise the Signs: True or False: Financial control and intimidation are indicators of DFV.",
+                    type: "radio",
                     options: [
-                        { text: "Physical harm", id: "q2_a" },
-                        { text: "Mental harm", id: "q2_b" },
-                        { text: "Financial harm", id: "q2_c" },
-                        { text: "Social harm", id: "q2_d" },
-                        { text: "Spiritual harm", id: "q2_e" }
+                        { text: "True", id: "q2_true" },
+                        { text: "False", id: "q2_false" }
                     ],
-                    correct: ["q2_a", "q2_b", "q2_d"]
+                    correct: ["q2_true"]
                 },
-                // Q3: Multiple Answers (Checkbox) - Impact on Children (Simplified)
                 {
-                    question: "How does being exposed to Domestic and Family Violence (DFV) impact children? (Choose all that apply)",
-                    type: "checkbox", // Multiple answers
+                    question: "Compliant / Oppositional Responses: Which of the following best explains why victim-survivors may show compliant or oppositional behaviors?",
+                    type: "radio",
                     options: [
-                        { text: "Children must be physically hurt themselves for it to be counted as child abuse.", id: "q3_a" },
-                        { text: "Witnessing or hearing DFV is considered a form of child abuse.", id: "q3_b" },
-                        { text: "Long-term exposure can lead to the child thinking violence is normal for solving problems.", id: "q3_c" },
-                        { text: "Impacts are usually minor and fade quickly once the violence stops.", id: "q3_d" }
+                        { text: "They are trying to manipulate others", id: "q3_a" },
+                        { text: "These behaviors are survival strategies in response to abuse", id: "q3_b" },
+                        { text: "They reflect the person’s personality traits", id: "q3_c" },
+                        { text: "They are signs the person is exaggerating their situation", id: "q3_d" }
                     ],
-                    correct: ["q3_b", "q3_c"]
+                    correct: ["q3_b"]
+                },
+                {
+                    question: "High Risk Factors: Which of these are considered high-risk indicators? (Select all that apply)",
+                    type: "checkbox",
+                    options: [
+                        { text: "Threats to kill", id: "q4_a" },
+                        { text: "Use of strangulation", id: "q4_b" },
+                        { text: "Escalating violence", id: "q4_c" },
+                        { text: "Frequent compliments from the partner", id: "q4_d" }
+                    ],
+                    correct: ["q4_a", "q4_b", "q4_c"]
+                },
+                {
+                    question: "Impacts of DFV on Adults and Children: True or False: Children must be physically harmed to be affected by DFV.",
+                    type: "radio",
+                    options: [
+                        { text: "True", id: "q5_true" },
+                        { text: "False", id: "q5_false" }
+                    ],
+                    correct: ["q5_false"]
+                },
+                {
+                    question: "People Who Use Abuse – Violence is a Choice: Which statement reflects the reality about people who use violence?",
+                    type: "radio",
+                    options: [
+                        { text: "Violence is a deliberate choice, and accountability is essential for change", id: "q6_a" },
+                        { text: "Violence happens only because of alcohol or stress", id: "q6_b" },
+                        { text: "People who use violence cannot change their behavior", id: "q6_c" },
+                        { text: "Collusion from others helps stop violence", id: "q6_d" }
+                    ],
+                    correct: ["q6_a"]
                 }
             ];
 
-            // --- 2. GET ELEMENT REFERENCES ---
             const quizContainer = document.getElementById('quiz-container');
             const questionCounter = document.getElementById('question-counter');
             const questionText = document.getElementById('question-text');
             const optionsContainer = document.getElementById('options-container');
             const checkBtn = document.getElementById('check-btn');
-            const nextBtn = document.getElementById('next-btn'); // This button is now in the modal
+            const nextBtn = document.getElementById('next-btn');
             const feedbackText = document.getElementById('feedback-text');
-            const correctModal = document.getElementById('correct-modal'); // The new modal
+            const correctModal = document.getElementById('correct-modal');
             const completionScreen = document.getElementById('completion-screen');
             const restartBtn = document.getElementById('restart-btn');
 
-            // --- 3. STATE VARIABLES ---
             let currentQuestionIndex = 0;
-            let questionsAnswered = new Array(quizData.length).fill(false);
 
-            // --- 4. FUNCTIONS ---
-
-            /**
-             * Loads a question onto the page
-             * @param {number} index - The index of the question to load
-             */
             function loadQuestion(index) {
                 const question = quizData[index];
-                
-                // Update text
                 questionCounter.textContent = `Question ${index + 1} of ${quizData.length}`;
                 questionText.textContent = question.question;
-                
-                // Clear old options and feedback
                 optionsContainer.innerHTML = '';
                 feedbackText.textContent = '';
-                feedbackText.className = 'text-center font-semibold text-lg'; // Reset classes
+                feedbackText.className = 'text-center font-semibold text-lg min-h-[1.75rem]';
 
-                // Create and append new options
                 question.options.forEach(option => {
-                    const optionId = option.id;
-                    
                     const wrapper = document.createElement('div');
                     wrapper.className = 'border border-gray-300 rounded-lg transition-all hover:bg-brand-light/20';
-                    
                     const label = document.createElement('label');
-                    label.htmlFor = optionId;
-                    label.textContent = option.text;
                     label.className = 'flex items-center p-3 cursor-pointer w-full';
-                    
-                    // Manually build label content to put input first
-                    label.innerHTML = `<input type="${question.type}" id="${optionId}" name="question_${index}" value="${optionId}" class="mr-3 flex-shrink-0">
-                                       <span class="flex-1">${option.text}</span>`;
-                    
+                    label.innerHTML = `<input type="${question.type}" id="${option.id}" name="quiz_option" value="${option.id}" class="mr-3 flex-shrink-0">
+                                       <span class="flex-1 text-gray-800">${option.text}</span>`;
                     wrapper.appendChild(label);
                     optionsContainer.appendChild(wrapper);
                 });
-
-                // Reset button states
                 checkBtn.classList.remove('hidden');
             }
 
-            /**
-             * Checks the selected answer(s) for the current question
-             */
             function checkAnswer() {
                 const question = quizData[currentQuestionIndex];
                 const selectedInputs = optionsContainer.querySelectorAll('input:checked');
                 
                 if (selectedInputs.length === 0) {
-                     feedbackText.textContent = "Please select at least one answer.";
+                     feedbackText.textContent = "Please select an answer.";
                      feedbackText.classList.add('text-red-600');
                      return;
                 }
 
-                let selectedAnswers = [];
-                selectedInputs.forEach(input => {
-                    selectedAnswers.push(input.value);
-                });
-
-                // Sort arrays for consistent comparison
+                let selectedAnswers = Array.from(selectedInputs).map(i => i.value).sort();
                 const correctAnswers = [...question.correct].sort();
-                selectedAnswers.sort();
-
-                // Check for equality
                 const isCorrect = JSON.stringify(selectedAnswers) === JSON.stringify(correctAnswers);
 
                 if (isCorrect) {
-                    // --- CORRECT ANSWER ---
-                    feedbackText.textContent = '';
-                    feedbackText.className = 'text-center font-semibold text-lg';
-                    
-                    // Show the modal
                     correctModal.classList.remove('hidden');
-                    
-                    // Hide check button
-                    checkBtn.classList.add('hidden');
-                    
-                    // Mark as answered
-                    questionsAnswered[currentQuestionIndex] = true;
-
-                    // Update next button text for last question
                     if (currentQuestionIndex === quizData.length - 1) {
                         nextBtn.textContent = "Finish Quiz";
+                    } else {
+                        nextBtn.textContent = "Next Question";
                     }
-
                 } else {
-                    // --- INCORRECT ANSWER ---
-                    feedbackText.textContent = "Incorrect, Try Again.";
+                    feedbackText.textContent = "Incorrect, please try again.";
                     feedbackText.classList.add('text-red-600');
-                    
-                    // Ensure modal stays hidden
-                    correctModal.classList.add('hidden');
                 }
             }
 
-            /**
-             * Moves to the next question or shows the completion screen
-             */
             function nextQuestion() {
-                // Hide the modal first
                 correctModal.classList.add('hidden');
-
                 currentQuestionIndex++;
                 if (currentQuestionIndex < quizData.length) {
                     loadQuestion(currentQuestionIndex);
                 } else {
-                    // Hide main quiz and show completion screen
                     quizContainer.classList.add('hidden');
                     completionScreen.classList.remove('hidden');
                 }
             }
 
-            /**
-             * Resets the quiz to the beginning
-             */
             function restartQuiz() {
                 currentQuestionIndex = 0;
-                questionsAnswered.fill(false);
-                nextBtn.textContent = "Next Question"; // Reset button text
-                
-                // Ensure all overlay screens are hidden
                 completionScreen.classList.add('hidden');
-                correctModal.classList.add('hidden');
-
-                // Show the main quiz container
                 quizContainer.classList.remove('hidden');
-                
-                // Reload the first question (which also shows checkBtn)
                 loadQuestion(currentQuestionIndex);
             }
-
-            // --- 5. INITIALIZE & EVENT LISTENERS ---
-            loadQuestion(currentQuestionIndex);
 
             checkBtn.addEventListener('click', checkAnswer);
             nextBtn.addEventListener('click', nextQuestion);
             restartBtn.addEventListener('click', restartQuiz);
+            loadQuestion(currentQuestionIndex);
         });
     </script>
 </body>
-
 </html>
